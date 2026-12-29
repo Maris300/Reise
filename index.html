@@ -94,7 +94,7 @@ label.f{display:grid;gap:4px;margin-bottom:12px;color:var(--mu);font-size:13px}
    <label class="f">Format<select id="format"></select></label>
    <p class="hint">9:16 für Reels, TikTok und Stories · 4:5 und 1:1 für den Feed · 16:9 für YouTube.</p>
    <p class="hint">Kilometer werden als Luftlinie berechnet.</p>
-   <div class="row2" style="margin-top:12px"><button class="btn" id="exp">Backup speichern</button><label class="btn">Backup laden<input id="imp" type="file" accept=".json" hidden></label><button class="btn" id="reset">Original-Route</button></div>
+   <div class="row2" style="margin-top:12px"><button class="btn" id="exp">Backup speichern</button><label class="btn">Backup laden<input id="imp" type="file" accept=".json" hidden></label><button class="btn primary" id="routeupdate">Neue Reiseroute übernehmen</button><button class="btn" id="reset">Original-Route</button></div>
   </div>
  </div>
 </div>
@@ -102,6 +102,7 @@ label.f{display:grid;gap:4px;margin-bottom:12px;color:var(--mu);font-size:13px}
 <script>"use strict";
 // ======================= Daten =======================
 const BASE_MODES={
+  van:{n:"Van",e:"🚐",c:"#F4B860"},
   car:{n:"Auto",e:"🚗",c:"#FF8A3D"},
   plane:{n:"Flug",e:"✈️",c:"#4FD1FF",dash:true,arc:true},
   train:{n:"Zug",e:"🚆",c:"#B78CFF"},
@@ -118,60 +119,32 @@ const P={
 };
 function st(k,mode,extra){const p=Array.isArray(k)?k:P[k];return Object.assign({name:p[0],cc:p[1],lat:p[2],lon:p[3],mode:mode||null},extra||{});}
 const DEFAULT_STOPS=[
- st(["Villach","AT",46.6103,13.8558],"car"),
- st(["Soča-Tal","SI",46.3378,13.5522],"car"),
- st(["Ljubljana","SI",46.0569,14.5058],"car"),
- st("MUC","car"),st("CGN","car"),st("MUC","car"),
- st(["Nürnberg","DE",49.4521,11.0767],"car"),
- st("MUC","plane"),st("BKK","plane"),
- st("VTE","train"),
- st(["Vang Vieng","LA",18.922,102.4483],"train"),
- st("LPQ","bus"),
- st(["Nong Khiaw","LA",20.57,102.613],"bus"),
- st("LPQ","train"),st("VTE","bus"),
- st("THK","scooter",{via:[[17.70,105.17],[18.19,104.97],[17.99,104.80]],label:"Thakhek Loop"}),
- st("THK","bus"),
- st(["4000 Islands","LA",13.97,105.92],"bus"),
- st(["Angkor","KH",13.4125,103.867],"boat",{via:[[13.22,103.83],[13.0,103.7],[13.05,103.45]]}),
- st(["Battambang","KH",13.0957,103.2022],"bus"),
- st("KMP","boat",{via:[[10.52,104.12],[10.55,103.65]]}),
- st(["Koh Rong","KH",10.72,103.25],"boat"),
- st(["Koh Rong Sanloem","KH",10.6,103.31],"boat",{via:[[10.55,103.65],[10.52,104.12]]}),
- st("KMP","bus"),
- st(["Siem Reap","KH",13.3633,103.8564],"plane"),
- st("BKK","plane"),
- st(["Abu Dhabi","AE",24.4539,54.3773],"plane"),
- st("MUC","car"),
- st(["Regensburg","DE",49.0134,12.1016],"car"),
- st("MUC","car"),
- st(["Prag","CZ",50.0755,14.4378],"car"),
- st(["Böhmische Schweiz","CZ",50.882,14.283],"car"),
- st("MUC","car"),st("CGN","car"),st("MUC","plane"),
- st("SKP","bus"),
- st(["Ohrid","MK",41.1231,20.8016],"bus"),
- st("SKP","plane"),
- st("MUC","train"),st("BER","train"),
- st("MUC","car"),st("CGN","car"),st("MUC","car"),
- st(["Wildkogel","AT",47.27,12.28],"car"),
- st("MUC","train"),st("BER","train"),
- st("MUC","car"),
- st(["Allhartsberg","AT",48.0167,14.8667],"car"),
- st("MUC","car"),
- st(["Zürich","CH",47.3769,8.5417],"car"),
- st(["Doren","AT",47.495,9.873],"car"),
- st("MUC","car"),
- st(["Kochel am See","DE",47.6593,11.3689],"car"),
- st("MUC","car"),st("CGN","car"),st("MUC","plane"),
- st("TIA","car"),
- st(["Durrës","AL",41.3246,19.4565],"car"),
- st("TIA","plane"),
- st("MUC","plane"),
- st(["Chișinău","MD",47.0105,28.8638],"plane"),
- st("MUC","car"),st("CGN","car"),
- st(["Maastricht","NL",50.8514,5.691],"car"),
- st(["Lüttich","BE",50.6326,5.5797],"car"),
- st("CGN","car"),
- st("MUC",null)
+ st(["Villach","AT",46.6103,13.8558],"car"),st(["Soča-Tal","SI",46.3378,13.5522],"car"),st(["Ljubljana","SI",46.0569,14.5058],"car"),
+ st("MUC","car"),st("CGN","car"),st("MUC","car"),st(["Nürnberg","DE",49.4521,11.0767],"car"),st("MUC","plane"),
+ st("BKK","plane"),st("VTE","train"),st(["Vang Vieng","LA",18.922,102.4483],"train"),st("LPQ","bus"),
+ st(["Nong Khiaw","LA",20.57,102.613],"bus"),st("LPQ","train"),st("VTE","bus"),
+ st("THK","scooter",{via:[[17.70,105.17],[18.19,104.97],[17.99,104.80]],label:"Thakhek Loop"}),st("THK","bus"),
+ st(["4000 Islands","LA",13.97,105.92],"bus"),st(["Angkor","KH",13.4125,103.867],"boat",{via:[[13.22,103.83],[13.0,103.7],[13.05,103.45]]}),
+ st(["Battambang","KH",13.0957,103.2022],"bus"),st("KMP","boat",{via:[[10.52,104.12],[10.55,103.65]]}),
+ st(["Koh Rong","KH",10.72,103.25],"boat"),st(["Koh Rong Sanloem","KH",10.6,103.31],"boat",{via:[[10.55,103.65],[10.52,104.12]]}),
+ st("KMP","bus"),st(["Siem Reap","KH",13.3633,103.8564],"plane"),st("BKK","plane"),
+ st(["Abu Dhabi","AE",24.4539,54.3773],"plane"),st("MUC","car"),st(["Regensburg","DE",49.0134,12.1016],"car"),
+ st("MUC","car"),st(["Erlangen","DE",49.5897,11.0041],"car"),st(["Prag","CZ",50.0755,14.4378],"car"),
+ st(["Böhmische Schweiz","CZ",50.882,14.283],"car"),st(["Erlangen","DE",49.5897,11.0041],"car"),st("MUC","car"),
+ st("CGN","car"),st("MUC","plane"),st("SKP","bus"),st(["Ohrid","MK",41.1231,20.8016],"bus"),
+ st("SKP","plane"),st("MUC","train"),st("BER","train"),st("MUC","car"),st("CGN","car"),st("MUC","car"),
+ st(["Wildkogel","AT",47.27,12.28],"car"),st("MUC","train"),st("BER","train"),st("MUC","car"),
+ st(["Allhartsberg","AT",48.0167,14.8667],"car"),st("MUC","car"),st(["Zürich","CH",47.3769,8.5417],"car"),
+ st(["Doren","AT",47.495,9.873],"car"),st("MUC","car"),st(["Nürnberg","DE",49.4521,11.0767],"car"),
+ st("MUC","car"),st(["Kochel am See","DE",47.6593,11.3689],"car"),st("MUC","car"),st("CGN","car"),
+ st("MUC","plane"),st("TIA","car"),st(["Durrës","AL",41.3246,19.4565],"car"),st("TIA","plane"),
+ st("MUC","plane"),st(["Nürnberg","DE",49.4521,11.0767],"car"),st("MUC","plane"),
+ st(["Chișinău","MD",47.0105,28.8638],"plane"),st("MUC","car"),st("CGN","car"),
+ st(["Maastricht","NL",50.8514,5.691],"car"),st(["Lüttich","BE",50.6326,5.5797],"car"),st("CGN","car"),
+ st("MUC","plane"),st(["Marrakesch","MA",31.6295,-7.9811],"van"),
+ st(["Aït Yahia","MA",31.38,-6.78],"van"),st(["Merzouga","MA",31.0994,-4.0122],"van"),
+ st(["Fès","MA",34.0647,-4.9731],"van"),st(["Chefchaouen","MA",35.1688,-5.2636],"van"),
+ st(["Fès","MA",34.0647,-4.9731],"plane"),st(["Marrakesch","MA",31.6295,-7.9811],"plane"),st("MUC",null)
 ];
 const THEMES={
  nacht:{n:"Nacht",bg:["#03050c","#0c1733"],oc:["#17407a","#06142c"],land:"#3c5a80",ls:"#5d7ea6",lake:"#14396b",bd:"rgba(255,255,255,.30)",grat:"rgba(255,255,255,.05)",glow:"rgba(80,150,255,.35)",tx:"#ffffff",sub:"rgba(255,255,255,.72)",pill:"rgba(8,14,30,.78)",card:"rgba(8,14,30,.72)",stars:true},
@@ -465,6 +438,25 @@ fillSel("theme",THEMES,S.theme,(k,v)=>v.n);fillSel("speed",SPEEDS,S.speed,(k,v)=
 $("title").value=S.title;
 $("title").oninput=e=>{S.title=e.target.value||"Mein Reisejahr";save();render(T0);};
 ["theme","speed","format"].forEach(id=>$(id).onchange=e=>{S[id]=e.target.value;changed();layout();});
+// Bewusste Aktualisierung der gespeicherten Route. Bestehende Daten bleiben als Sicherheitskopie erhalten.
+$("routeupdate").onclick=()=>{
+ const old=S.stops, next=JSON.parse(JSON.stringify(DEFAULT_STOPS));
+ if(!confirm(`Neue Reiseroute mit ${next.length} Stopps übernehmen? Die bisherige Route wird vorher lokal gesichert. Eigene Ergänzungen werden nicht automatisch übernommen.`))return;
+ try { localStorage.setItem("reiserecap_route_backup_20261226",JSON.stringify(S)); }
+ catch(e) { alert("Lokale Sicherung fehlgeschlagen. Bitte zuerst 'Backup speichern' verwenden."); return; }
+ // LCS matching to carry over dates for unambiguously corresponding old legs.
+ const A=old.slice(0,-1).map((x,i)=>x.name+"|"+old[i+1].name);
+ const B=next.slice(0,-1).map((x,i)=>x.name+"|"+next[i+1].name);
+ const dp=Array.from({length:A.length+1},()=>new Uint16Array(B.length+1));
+ for(let i=A.length-1;i>=0;i--)for(let j=B.length-1;j>=0;j--)dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+ let i=0,j=0;
+ while(i<A.length&&j<B.length){
+  if(A[i]===B[j]){if(old[i].date)next[j].date=old[i].date;i++;j++;}
+  else if(dp[i+1][j]>=dp[i][j+1])i++;else j++;
+ }
+ S.stops=next;S.filter.type="all";syncFilterUI();setT(0);changed();
+ alert("Neue Route übernommen. Die bisherigen Daten wurden lokal gesichert. Bitte die Route und Datumsangaben kontrollieren.");
+};
 $("reset").onclick=()=>{if(!confirm("Alle Änderungen verwerfen und die Original-Route laden? Neue Etappen und Daten gehen dabei verloren."))return;S.stops=JSON.parse(JSON.stringify(DEFAULT_STOPS));changed();};
 $("exp").onclick=()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`reiserecap-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();};
 $("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(tx=>{try{const o=JSON.parse(tx);if(!Array.isArray(o.stops))throw 0;S=Object.assign(S,o);if(!Array.isArray(S.customModes))S.customModes=[];if(!S.filter)S.filter={type:"all"};refreshModes();$("title").value=S.title;["theme","speed","format"].forEach(id=>$(id).value=S[id]);syncFilterUI();changed();layout();}catch(_){alert("Datei konnte nicht gelesen werden.");}});};
