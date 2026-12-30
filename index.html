@@ -127,7 +127,7 @@ const DEFAULT_STOPS=[
  st(["4000 Islands","LA",13.97,105.92],"bus"),st(["Angkor","KH",13.4125,103.867],"boat",{via:[[13.22,103.83],[13.0,103.7],[13.05,103.45]]}),
  st(["Battambang","KH",13.0957,103.2022],"bus"),st("KMP","boat",{via:[[10.52,104.12],[10.55,103.65]]}),
  st(["Koh Rong","KH",10.72,103.25],"boat"),st(["Koh Rong Sanloem","KH",10.6,103.31],"boat",{via:[[10.55,103.65],[10.52,104.12]]}),
- st("KMP","bus"),st(["Siem Reap","KH",13.3633,103.8564],"plane"),st("BKK","plane"),
+ st("KMP","bus"),st(["Phnom Penh","KH",11.5564,104.9282],"plane"),st("BKK","plane"),
  st(["Abu Dhabi","AE",24.4539,54.3773],"plane"),st("MUC","car"),st(["Regensburg","DE",49.0134,12.1016],"car"),
  st("MUC","car"),st(["Erlangen","DE",49.5897,11.0041],"car"),st(["Prag","CZ",50.0755,14.4378],"car"),
  st(["Böhmische Schweiz","CZ",50.882,14.283],"car"),st(["Erlangen","DE",49.5897,11.0041],"car"),st("MUC","car"),
@@ -158,7 +158,21 @@ const KEY="reiserecap_v1";
 const D2R=Math.PI/180;
 
 // ======================= State =======================
-let S=load();refreshModes();
+let S=load();
+// Bestehende lokal gespeicherte Reiseroute gezielt korrigieren (nur Stopp 25).
+// Der Korrekturmarker verhindert, dass eine spaetere manuelle Aenderung erneut ueberschrieben wird.
+try {
+ const correctionKey="reiserecap_phnom_penh_25_v1";
+ if(localStorage.getItem(correctionKey)!=="done") {
+   const p=S.stops[24];
+   if(p && p.name==="Siem Reap" && S.stops[23]?.name==="Kampot" && S.stops[25]?.name==="Bangkok") {
+     p.name="Phnom Penh";p.cc="KH";p.lat=11.5564;p.lon=104.9282;
+     localStorage.setItem(KEY,JSON.stringify(S));
+   }
+   localStorage.setItem(correctionKey,"done");
+ }
+} catch(e) {console.warn("Ortskorrektur konnte nicht gespeichert werden",e);}
+refreshModes();
 function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY));}catch(e){}
  if(!(s&&Array.isArray(s.stops)&&s.stops.length))s={title:"Mein Reisejahr 2026",theme:"nacht",speed:"1",format:"9:16",stops:JSON.parse(JSON.stringify(DEFAULT_STOPS))};
  if(!Array.isArray(s.customModes))s.customModes=[];
